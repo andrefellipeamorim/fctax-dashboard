@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCTax | Dashboard de Automação com IA</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a2236;
+            --bg-card-hover: #1f2a42;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-orange: #f97316;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #1e293b;
+            --border-light: #334155;
+            --glass: rgba(255,255,255,0.03);
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow-1 { top: -200px; left: -100px; background: var(--accent-blue); }
+        .bg-glow-2 { bottom: -200px; right: -100px; background: var(--accent-violet); }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* HEADER */
+        header {
+            padding: 32px 0 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 18px;
+            letter-spacing: -1px;
+        }
+
+        .logo-text h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .header-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.2);
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--accent-blue);
+            font-weight: 500;
+        }
+
+        .header-badge .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+
+        /* KPI ROW */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 28px 0;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--border-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-card .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card .kpi-value {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .kpi-card .kpi-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .kpi-card .kpi-change {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 100px;
+        }
+
+        .kpi-1 .kpi-icon { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+        .kpi-1 .kpi-value { color: var(--accent-blue); }
+        .kpi-2 .kpi-icon { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+        .kpi-2 .kpi-value { color: var(--accent-green); }
+        .kpi-3 .kpi-icon { background: rgba(245,158,11,0.15); color: var(--accent-amber); }
+        .kpi-3 .kpi-value { color: var(--accent-amber); }
+        .kpi-4 .kpi-icon { background: rgba(139,92,246,0.15); color: var(--accent-violet); }
+        .kpi-4 .kpi-value { color: var(--accent-violet); }
+
+        .change-positive { background: rgba(16,185,129,0.1); color: var(--accent-green); }
+        .change-time { background: rgba(245,158,11,0.1); color: var(--accent-amber); }
+
+        /* NAVIGATION TABS */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 28px;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+
+        .nav-tab:hover { color: var(--text-secondary); background: var(--glass); }
+
+        .nav-tab.active {
+            background: var(--accent-blue);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* CONTENT SECTIONS */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* PROCESS FLOW */
+        .process-flow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .flow-step {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 16px;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .flow-step:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(59,130,246,0.15);
+        }
+
+        .flow-step.active-step {
+            border-color: var(--accent-blue);
+            background: rgba(59,130,246,0.05);
+        }
+
+        .flow-step .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            margin: 0 auto 12px;
+        }
+
+        .flow-step .step-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .flow-step .step-title {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .flow-step .step-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .flow-step::after {
+            content: '';
+            position: absolute;
+            right: -9px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid var(--border-light);
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+        }
+
+        .flow-step:last-child::after { display: none; }
+
+        /* AUTOMATION CARDS */
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.3px;
+        }
+
+        .section-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .auto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .auto-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .auto-card:hover {
+            border-color: var(--border-light);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .auto-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .auto-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .auto-card-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .auto-card-category {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .auto-card-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .auto-card-metrics {
+            display: flex;
+            gap: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .metric {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .metric-value {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .impact-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 100px;
+        }
+
+        .impact-high { background: rgba(16,185,129,0.12); color: var(--accent-green); }
+        .impact-medium { background: rgba(245,158,11,0.12); color: var(--accent-amber); }
+        .impact-critical { background: rgba(244,63,94,0.12); color: var(--accent-rose); }
+
+        .cat-captacao { background: rgba(59,130,246,0.12); color: var(--accent-blue); }
+        .cat-onboarding { background: rgba(6,182,212,0.12); color: var(--accent-cyan); }
+        .cat-diagnostico { background: rgba(139,92,246,0.12); color: var(--accent-violet); }
+        .cat-calculo { background: rgba(16,185,129,0.12); color: var(--accent-green); }
+        .cat-execucao { background: rgba(249,115,22,0.12); color: var(--accent-orange); }
+        .cat-compliance { background: rgba(244,63,94,0.12); color: var(--accent-rose); }
+        .cat-cliente { background: rgba(245,158,11,0.12); color: var(--accent-amber); }
+        .cat-educacao { background: rgba(6,182,212,0.12); color: var(--accent-cyan); }
+
+        .icon-captacao { background: rgba(59,130,246,0.15); }
+        .icon-onboarding { background: rgba(6,182,212,0.15); }
+        .icon-diagnostico { background: rgba(139,92,246,0.15); }
+        .icon-calculo { background: rgba(16,185,129,0.15); }
+        .icon-execucao { background: rgba(249,115,22,0.15); }
+        .icon-compliance { background: rgba(244,63,94,0.15); }
+        .icon-cliente { background: rgba(245,158,11,0.15); }
+        .icon-educacao { background: rgba(6,182,212,0.15); }
+
+        /* DETAIL PANEL */
+        .detail-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-overlay.open { display: flex; }
+
+        .detail-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 36px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .detail-close:hover { background: var(--bg-card-hover); color: white; }
+
+        .detail-panel h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .detail-panel .detail-cat {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .detail-section {
+            margin-bottom: 24px;
+        }
+
+        .detail-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .detail-section p, .detail-section li {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        .detail-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .detail-section li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .detail-section li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 14px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+        }
+
+        .detail-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .detail-metric-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .detail-metric-box .dm-value {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .detail-metric-box .dm-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* TIMELINE / ROADMAP */
+        .roadmap {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .roadmap::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent-blue), var(--accent-violet), var(--accent-green));
+        }
+
+        .roadmap-item {
+            position: relative;
+            margin-bottom: 32px;
+            padding: 20px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .roadmap-item:hover {
+            border-color: var(--border-light);
+            transform: translateX(4px);
+        }
+
+        .roadmap-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 26px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 3px solid var(--accent-blue);
+            background: var(--bg-primary);
+        }
+
+        .roadmap-phase {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent-blue);
+            margin-bottom: 6px;
+        }
+
+        .roadmap-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .roadmap-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .roadmap-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .roadmap-tag {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        /* ROI SECTION */
+        .roi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .roi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .roi-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .roi-bar-group {
+            margin-bottom: 16px;
+        }
+
+        .roi-bar-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .roi-bar-label {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .roi-bar-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .roi-bar-track {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .roi-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1.5s ease;
+            width: 0;
+        }
+
+        .roi-big-number {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .roi-big-number .big-val {
+            font-size: 56px;
+            font-weight: 900;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .roi-big-number .big-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* FILTER */
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .filter-btn:hover { color: var(--text-secondary); border-color: var(--border-light); }
+
+        .filter-btn.active {
+            background: rgba(59,130,246,0.12);
+            color: var(--accent-blue);
+            border-color: rgba(59,130,246,0.3);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+            .auto-grid { grid-template-columns: 1fr; }
+            .roi-grid { grid-template-columns: 1fr; }
+            .process-flow { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .kpi-row { grid-template-columns: 1fr; }
+            .header-top { flex-direction: column; gap: 12px; align-items: flex-start; }
+            .process-flow { grid-template-columns: repeat(2, 1fr); }
+            .detail-metrics-grid { grid-template-columns: 1fr; }
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+        /* TOOLTIP */
+        .tooltip-wrapper { position: relative; }
+        .tooltip-wrapper:hover .tooltip-content { display: block; }
+        .tooltip-content {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            z-index: 50;
+            box-shadow: var(--shadow);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0 32px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        footer a { color: var(--accent-blue); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-top">
+            <div class="logo-area">
+                <div class="logo-icon">FC</div>
+                <div class="logo-text">
+                    <h1>FCTax Automation Hub</h1>
+                    <span>Dashboard de Automacoes com Claude Code & IA</span>
+                </div>
+            </div>
+            <div class="header-badge">
+                <div class="pulse"></div>
+                Preparado para Flavia Chereghini
+            </div>
+        </div>
+    </header>
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+        <div class="kpi-card kpi-1">
+            <div class="kpi-icon">&#9881;</div>
+            <div class="kpi-value" id="kpi-automations">0</div>
+            <div class="kpi-label">Automacoes Mapeadas</div>
+            <div class="kpi-change change-positive">6 categorias</div>
+        </div>
+        <div class="kpi-card kpi-2">
+            <div class="kpi-icon">&#9201;</div>
+            <div class="kpi-value" id="kpi-hours">0h</div>
+            <div class="kpi-label">Economia Semanal Estimada</div>
+            <div class="kpi-change change-time">por semana</div>
+        </div>
+        <div class="kpi-card kpi-3">
+            <div class="kpi-icon">&#9889;</div>
+            <div class="kpi-value" id="kpi-reduction">0%</div>
+            <div class="kpi-label">Reducao de Trabalho Manual</div>
+            <div class="kpi-change change-positive">estimativa</div>
+        </div>
+        <div class="kpi-card kpi-4">
+            <div class="kpi-icon">&#128200;</div>
+            <div class="kpi-value" id="kpi-roi">0x</div>
+            <div class="kpi-label">ROI Potencial em 12 Meses</div>
+            <div class="kpi-change change-positive">projecao</div>
+        </div>
+    </div>
+
+    <!-- PROCESS FLOW -->
+    <div class="section-title">Fluxo Operacional FCTax</div>
+    <div class="section-subtitle">Clique em cada etapa para ver automacoes especificas</div>
+    <div class="process-flow" id="processFlow">
+        <div class="flow-step active-step" data-step="all" onclick="filterByStep('all')">
+            <div class="step-num">*</div>
+            <div class="step-icon">&#127919;</div>
+            <div class="step-title">Todas</div>
+            <div class="step-subtitle">Visao completa</div>
+        </div>
+        <div class="flow-step" data-step="captacao" onclick="filterByStep('captacao')">
+            <div class="step-num">1</div>
+            <div class="step-icon">&#128640;</div>
+            <div class="step-title">Captacao</div>
+            <div class="step-subtitle">Leads & Marketing</div>
+        </div>
+        <div class="flow-step" data-step="onboarding" onclick="filterByStep('onboarding')">
+            <div class="step-num">2</div>
+            <div class="step-icon">&#128203;</div>
+            <div class="step-title">Onboarding</div>
+            <div class="step-subtitle">Coleta & Setup</div>
+        </div>
+        <div class="flow-step" data-step="diagnostico" onclick="filterByStep('diagnostico')">
+            <div class="step-num">3</div>
+            <div class="step-icon">&#128270;</div>
+            <div class="step-title">Diagnostico</div>
+            <div class="step-subtitle">Analise Tributaria</div>
+        </div>
+        <div class="flow-step" data-step="calculo" onclick="filterByStep('calculo')">
+            <div class="step-num">4</div>
+            <div class="step-icon">&#129518;</div>
+            <div class="step-title">Calculo</div>
+            <div class="step-subtitle">Creditos & Valores</div>
+        </div>
+        <div class="flow-step" data-step="execucao" onclick="filterByStep('execucao')">
+            <div class="step-num">5</div>
+            <div class="step-icon">&#9997;</div>
+            <div class="step-title">Execucao</div>
+            <div class="step-subtitle">PER/DCOMP & Processos</div>
+        </div>
+        <div class="flow-step" data-step="compliance" onclick="filterByStep('compliance')">
+            <div class="step-num">6</div>
+            <div class="step-icon">&#128737;</div>
+            <div class="step-title">Compliance</div>
+            <div class="step-subtitle">Monitoramento</div>
+        </div>
+        <div class="flow-step" data-step="cliente" onclick="filterByStep('cliente')">
+            <div class="step-num">7</div>
+            <div class="step-icon">&#129309;</div>
+            <div class="step-title">Cliente</div>
+            <div class="step-subtitle">Reporting & CX</div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('automations')">Automacoes</button>
+        <button class="nav-tab" onclick="switchTab('roadmap')">Roadmap de Implantacao</button>
+        <button class="nav-tab" onclick="switchTab('roi')">ROI & Impacto</button>
+    </div>
+
+    <!-- TAB: AUTOMATIONS -->
+    <div id="tab-automations" class="tab-content active">
+        <div class="auto-grid" id="autoGrid"></div>
+    </div>
+
+    <!-- TAB: ROADMAP -->
+    <div id="tab-roadmap" class="tab-content">
+        <div class="section-title">Roadmap de Implantacao</div>
+        <div class="section-subtitle">Plano de 12 semanas para transformar a operacao da FCTax</div>
+        <div class="roadmap">
+            <div class="roadmap-item">
+                <div class="roadmap-phase">Fase 1 - Semanas 1 a 3 - Quick Wins</div>
+                <div class="roadmap-title">Fundacao & Automacoes Imediatas</div>
+                <div class="roadmap-desc">Configurar ambiente Claude Code, integrar com e-mail e criar os primeiros agentes de automacao: gerador de propostas, analisador de CNPJ, e templates de documentos.</div>
+                <div class="roadmap-tags">
+                    <span class="roadmap-tag">Setup Claude Code</span>
+                    <span class="roadmap-tag">Gerador de Propostas</span>
+                    <span class="roadmap-tag">Analise CNPJ</span>
+                    <span class="roadmap-tag">Templates Smart</span>
+                </div>
+            </div>
+            <div class="roadmap-item">
+                <div class="roadmap-phase">Fase 2 - Semanas 4 a 6 - Core Tributario</div>
+                <div class="roadmap-title">Motor de Analise Tributaria com IA</div>
+                <div class="roadmap-desc">Construir agentes que leem SPEDs e EFDs automaticamente, classificam NCMs, cruzam dados com tabelas da Receita Federal e geram relatorios de creditos identificados.</div>
+                <div class="roadmap-tags">
+                    <span class="roadmap-tag">Parser SPED</span>
+                    <span class="roadmap-tag">Classificador NCM</span>
+                    <span class="roadmap-tag">Cruzamento Fiscal</span>
+                    <span class="roadmap-tag">Relatorio Auto</span>
+                </div>
+            </div>
+            <div class="roadmap-item">
+                <div class="roadmap-phase">Fase 3 - Semanas 7 a 9 - Escala</div>
+                <div class="roadmap-title">Compliance Automatizado & Portal do Cliente</div>
+                <div class="roadmap-desc">Monitoramento continuo de legislacao via scraping, alertas automaticos de mudancas tributarias relevantes, e portal web para clientes acompanharem seus processos em tempo real.</div>
+                <div class="roadmap-tags">
+                    <span class="roadmap-tag">Monitor Legislacao</span>
+                    <span class="roadmap-tag">Alertas Auto</span>
+                    <span class="roadmap-tag">Portal Cliente</span>
+                    <span class="roadmap-tag">Dashboard Real-time</span>
+                </div>
+            </div>
+            <div class="roadmap-item">
+                <div class="roadmap-phase">Fase 4 - Semanas 10 a 12 - Diferenciais</div>
+                <div class="roadmap-title">Inteligencia Preditiva & Expansao</div>
+                <div class="roadmap-desc">Simulador da Reforma Tributaria (CBS/IBS), agente de pre-preenchimento de PER/DCOMP, calculadora SELIC automatica, e painel estrategico para tomada de decisao.</div>
+                <div class="roadmap-tags">
+                    <span class="roadmap-tag">Simulador Reforma</span>
+                    <span class="roadmap-tag">PER/DCOMP Auto</span>
+                    <span class="roadmap-tag">Calc SELIC</span>
+                    <span class="roadmap-tag">Painel Estrategico</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: ROI -->
+    <div id="tab-roi" class="tab-content">
+        <div class="section-title">Impacto & Retorno sobre Investimento</div>
+        <div class="section-subtitle">Projecao baseada em consultorias tributarias de porte similar</div>
+
+        <div class="roi-grid">
+            <div class="roi-card">
+                <h3>Economia de Tempo por Area</h3>
+                <div class="roi-bar-group">
+                    <div class="roi-bar-header">
+                        <span class="roi-bar-label">Diagnostico Tributario</span>
+                        <span class="roi-bar-value">-75%</span>
+                    </div>
+                    <div class="roi-bar-track">
+                        <div class="roi-bar-fill" data-width="75" style="background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));"></div>
+                    </div>
+                </div>
+                <div class="roi-bar-group">
+                    <div class="roi-bar-header">
+                        <span class="roi-bar-label">Coleta de Documentos</span>
+                        <span class="roi-bar-value">-60%</span>
+                    </div>
+                    <div class="roi-bar-track">
+                        <div class="roi-bar-fill" data-width="60" style="background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));"></div>
+                    </div>
+                </div>
+                <div class="roi-bar-group">
+                    <div class="roi-bar-header">
+                        <span class="roi-bar-label">Calculo de Creditos</span>
+                        <span class="roi-bar-value">-80%</span>
+                    </div>
+                    <div class="roi-bar-track">
+                        <div class="roi-bar-fill" data-width="80" style="background: linear-gradient(90deg, var(--accent-violet), var(--accent-blue));"></div>
+                    </div>
+                </div>
+                <div class="roi-bar-group">
+                    <div class="roi-bar-header">
+                        <span class="roi-bar-label">Geracao de Relatorios</span>
+                        <span class="roi-bar-value">-90%</span>
+                    </div>
+                    <div class="roi-bar-track">
+                        <div class="roi-bar-fill" data-width="90" style="background: linear-gradient(90deg, var(--accent-amber), var(--accent-orange));"></div>
+                    </div>
+                </div>
+                <div class="roi-bar-group">
+                    <div class="roi-bar-header">
+                        <span class="roi-bar-label">Proposta Comercial</span>
+                        <span class="roi-bar-value">-85%</span>
+                    </div>
+                    <div class="roi-bar-track">
+                        <div class="roi-bar-fill" data-width="85" style="background: linear-gradient(90deg, var(--accent-rose), var(--accent-violet));"></div>
+                    </div>
+                </div>
+                <div class="roi-bar-group">
+                    <div class="roi-bar-header">
+                        <span class="roi-bar-label">Compliance Monitoring</span>
+                        <span class="roi-bar-value">-70%</span>
+                    </div>
+                    <div class="roi-bar-track">
+                        <div class="roi-bar-fill" data-width="70" style="background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="roi-card">
+                <h3>Projecao de Resultados em 12 Meses</h3>
+                <div class="roi-big-number">
+                    <div class="big-val" id="roi-hours-year">0</div>
+                    <div class="big-label">horas economizadas/ano</div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
+                    <div class="detail-metric-box">
+                        <div class="dm-value" style="color: var(--accent-green);">3-5x</div>
+                        <div class="dm-label">Mais clientes atendidos</div>
+                    </div>
+                    <div class="detail-metric-box">
+                        <div class="dm-value" style="color: var(--accent-blue);">48h</div>
+                        <div class="dm-label">Diagnostico que levava 2 semanas</div>
+                    </div>
+                    <div class="detail-metric-box">
+                        <div class="dm-value" style="color: var(--accent-amber);">R$0</div>
+                        <div class="dm-label">Custo de erro humano</div>
+                    </div>
+                    <div class="detail-metric-box">
+                        <div class="dm-value" style="color: var(--accent-violet);">24/7</div>
+                        <div class="dm-label">Monitoramento compliance</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="roi-card" style="margin-bottom: 32px;">
+            <h3>Comparativo: Antes vs Depois da Automacao com Claude Code</h3>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--border-light);">
+                            <th style="text-align: left; padding: 12px 8px; color: var(--text-muted); font-weight: 600;">Processo</th>
+                            <th style="text-align: center; padding: 12px 8px; color: var(--accent-rose); font-weight: 600;">Antes (Manual)</th>
+                            <th style="text-align: center; padding: 12px 8px; color: var(--accent-green); font-weight: 600;">Depois (Claude Code)</th>
+                            <th style="text-align: center; padding: 12px 8px; color: var(--accent-blue); font-weight: 600;">Ganho</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Preparado por <a href="#">Claude Code</a> para <strong>Flavia Chereghini</strong> | FCTax Consultoria Tributaria | Maio 2026
+    </footer>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetail(event)">
+    <div class="detail-panel" id="detailPanel">
+        <button class="detail-close" onclick="closeDetailDirect()">&#10005;</button>
+        <div id="detailContent"></div>
+    </div>
+</div>
+
+<script>
+const automations = [
+    {
+        id: 1,
+        title: "Gerador Automatico de Propostas Comerciais",
+        category: "captacao",
+        categoryLabel: "Captacao",
+        icon: "&#128196;",
+        impact: "high",
+        impactLabel: "Alto Impacto",
+        desc: "Claude Code cria propostas personalizadas em minutos. A partir do CNPJ do prospect, puxa dados do SPED, analisa regime tributario e gera PDF com estimativa de creditos recuperaveis.",
+        timeSaved: "4h",
+        timeUnit: "por proposta",
+        accuracy: "95%",
+        detail: {
+            howItWorks: "O agente recebe o CNPJ, consulta dados publicos (Receita Federal, SPED aberto), identifica o regime tributario (Simples/Presumido/Real), analisa os CNAEs da empresa, e gera automaticamente uma proposta com: estimativa de creditos, escopo de trabalho, e valores de honorarios baseados nos parametros da FCTax.",
+            benefits: [
+                "Proposta profissional gerada em 5 minutos (vs. 4 horas manual)",
+                "Estimativa preliminar de creditos baseada em dados reais",
+                "Padronizacao visual e de linguagem da marca FCTax",
+                "Possibilidade de enviar propostas no mesmo dia da reuniao comercial",
+                "Aumento da taxa de conversao pela velocidade de resposta"
+            ],
+            tools: "Claude Code + API Receita Federal + Template Canva/PDF + CRM integrado"
+        }
+    },
+    {
+        id: 2,
+        title: "Scoring Inteligente de Leads",
+        category: "captacao",
+        categoryLabel: "Captacao",
+        icon: "&#127919;",
+        impact: "high",
+        impactLabel: "Alto Impacto",
+        desc: "Analisa automaticamente cada lead (CNPJ, faturamento, regime tributario, setor) e atribui um score de potencial de recuperacao, priorizando os prospects mais rentaveis.",
+        timeSaved: "6h",
+        timeUnit: "por semana",
+        accuracy: "88%",
+        detail: {
+            howItWorks: "O sistema recebe uma lista de CNPJs ou leads do CRM, consulta dados cadastrais, identifica o regime tributario, setor de atuacao e porte. Com base em regras calibradas (ex: empresas de Lucro Real com PIS/COFINS nao-cumulativo tem maior potencial), atribui um score de 0-100 e prioriza automaticamente.",
+            benefits: [
+                "Foco comercial nos leads com maior potencial de recuperacao",
+                "Eliminacao de tempo gasto analisando leads de baixo potencial",
+                "Dados objetivos para decisao de investir tempo no prospect",
+                "Historico de scoring para refinar o modelo ao longo do tempo"
+            ],
+            tools: "Claude Code + API CNPJ + Planilha/CRM + Regras tributarias"
+        }
+    },
+    {
+        id: 3,
+        title: "Conteudo Tributario Automatico para Redes Sociais",
+        category: "captacao",
+        categoryLabel: "Captacao",
+        icon: "&#128241;",
+        impact: "medium",
+        impactLabel: "Medio Impacto",
+        desc: "Gera posts, carroseis e roteiros de video sobre temas tributarios atuais (Reforma Tributaria CBS/IBS, creditos PIS/COFINS), alinhados ao posicionamento da Flavia.",
+        timeSaved: "8h",
+        timeUnit: "por semana",
+        accuracy: "90%",
+        detail: {
+            howItWorks: "Claude Code monitora noticias tributarias, identifica temas relevantes para o publico da FCTax, e gera automaticamente: textos para Instagram/LinkedIn, roteiros para Reels/TikTok, e estruturas de carrossel. Tudo no tom de voz da Flavia, com foco educativo e geracao de autoridade.",
+            benefits: [
+                "Presenca digital consistente sem ocupar horas da Flavia",
+                "Conteudo sempre atualizado com mudancas legislativas",
+                "Posicionamento como autoridade em tributacao",
+                "Geracao de leads organicos via conteudo educativo"
+            ],
+            tools: "Claude Code + News API + Canva API + Agendador de Posts"
+        }
+    },
+    {
+        id: 4,
+        title: "Portal Inteligente de Coleta de Documentos",
+        category: "onboarding",
+        categoryLabel: "Onboarding",
+        icon: "&#128193;",
+        impact: "critical",
+        impactLabel: "Critico",
+        desc: "Checklist dinamico que identifica exatamente quais documentos cada cliente precisa enviar (baseado no regime tributario e servico contratado) e envia lembretes automaticos.",
+        timeSaved: "10h",
+        timeUnit: "por semana",
+        accuracy: "99%",
+        detail: {
+            howItWorks: "Ao cadastrar um novo cliente, o sistema analisa: regime tributario, CNAEs, servico contratado (recuperacao, revisao fiscal, reforma), e gera uma checklist personalizada. O cliente recebe um link para upload com instrucoes claras. O sistema monitora o que falta, envia lembretes por WhatsApp/e-mail, e valida automaticamente se os arquivos estao corretos (formato, periodo, legibilidade).",
+            benefits: [
+                "Eliminacao quase total do vai-e-volta de documentos",
+                "Reducao de 70% no tempo de onboarding",
+                "Cliente tem clareza do que precisa enviar",
+                "Validacao automatica evita retrabalho",
+                "Historico completo de documentos por cliente"
+            ],
+            tools: "Claude Code + Google Drive/S3 + WhatsApp API + Validador de arquivos"
+        }
+    },
+    {
+        id: 5,
+        title: "Setup Automatico de Procuracoes e Acessos",
+        category: "onboarding",
+        categoryLabel: "Onboarding",
+        icon: "&#128273;",
+        impact: "medium",
+        impactLabel: "Medio Impacto",
+        desc: "Gera automaticamente instrucoes personalizadas (com screenshots) para o cliente configurar procuracoes eletronicas, certificados digitais e acesso ao e-CAC.",
+        timeSaved: "3h",
+        timeUnit: "por cliente",
+        accuracy: "97%",
+        detail: {
+            howItWorks: "Para cada novo cliente, gera um PDF/video personalizado com passo-a-passo de como: emitir procuracao eletronica para a FCTax, dar acesso ao e-CAC, e configurar certificado digital. Inclui screenshots atualizados dos sistemas da Receita Federal.",
+            benefits: [
+                "Cliente se sente guiado e amparado",
+                "Menos chamadas de suporte para configuracao",
+                "Padronizacao do processo de setup"
+            ],
+            tools: "Claude Code + Gerador de PDF + Screenshot automatizado"
+        }
+    },
+    {
+        id: 6,
+        title: "Analisador Automatico de SPED/EFD",
+        category: "diagnostico",
+        categoryLabel: "Diagnostico",
+        icon: "&#128202;",
+        impact: "critical",
+        impactLabel: "Critico",
+        desc: "Le e interpreta automaticamente arquivos SPED (EFD ICMS/IPI, EFD Contribuicoes, ECF, ECD), cruzando dados entre si e com a legislacao vigente para identificar creditos e riscos.",
+        timeSaved: "20h",
+        timeUnit: "por diagnostico",
+        accuracy: "96%",
+        detail: {
+            howItWorks: "O agente faz parse completo dos arquivos SPED (formato texto estruturado), extrai todos os registros relevantes (C100, C170, C190 para ICMS; M100, M500 para PIS/COFINS), cruza com tabelas de CST, CFOP e NCM, identifica inconsistencias e creditos nao aproveitados. Gera um relatorio detalhado com valores, periodos e fundamentacao legal.",
+            benefits: [
+                "Diagnostico que levava 2 semanas feito em 48 horas",
+                "Analise de 5 anos de dados simultaneamente",
+                "Cruzamento automatico entre EFD ICMS/IPI e EFD Contribuicoes",
+                "Identificacao de creditos que passariam despercebidos",
+                "Relatorio com fundamentacao legal automatica"
+            ],
+            tools: "Claude Code + Parser SPED customizado + Tabelas RFB + Motor de regras"
+        }
+    },
+    {
+        id: 7,
+        title: "Classificador Inteligente de NCM e CST",
+        category: "diagnostico",
+        categoryLabel: "Diagnostico",
+        icon: "&#128300;",
+        impact: "high",
+        impactLabel: "Alto Impacto",
+        desc: "Verifica se os codigos NCM (produtos) e CST (tributos) estao classificados corretamente, identificando oportunidades de reclassificacao que geram economia tributaria.",
+        timeSaved: "8h",
+        timeUnit: "por cliente",
+        accuracy: "92%",
+        detail: {
+            howItWorks: "Extrai todos os NCMs e CSTs usados pelo cliente nos ultimos 5 anos, compara com a descricao dos produtos/servicos, verifica contra a TIPI (Tabela IPI) e as regras de PIS/COFINS. Identifica: NCMs com aliquota zero ou reducao de base de calculo nao aproveitados, CSTs incorretos que geram credito menor que o devido.",
+            benefits: [
+                "Identificacao de NCMs com beneficios fiscais nao utilizados",
+                "Correcao de classificacoes que geram pagamento a maior",
+                "Fundamentacao tecnica para cada reclassificacao sugerida",
+                "Historico de mudancas legislativas por NCM"
+            ],
+            tools: "Claude Code + TIPI atualizada + Tabela CST + Base de jurisprudencia"
+        }
+    },
+    {
+        id: 8,
+        title: "Simulador de Regime Tributario",
+        category: "diagnostico",
+        categoryLabel: "Diagnostico",
+        icon: "&#128200;",
+        impact: "high",
+        impactLabel: "Alto Impacto",
+        desc: "Calcula automaticamente a carga tributaria do cliente em cada regime (Simples Nacional, Lucro Presumido, Lucro Real) e recomenda o mais vantajoso com fundamentacao.",
+        timeSaved: "6h",
+        timeUnit: "por simulacao",
+        accuracy: "94%",
+        detail: {
+            howItWorks: "A partir dos dados financeiros do cliente (faturamento, despesas, folha de pagamento, composicao de receitas), simula a carga tributaria completa em cada regime: todos os tributos federais, estaduais e municipais. Gera relatorio comparativo com graficos e recomendacao fundamentada.",
+            benefits: [
+                "Decisao de regime tributario baseada em dados completos",
+                "Simulacao instantanea de cenarios what-if",
+                "Relatorio visual para apresentar ao cliente",
+                "Alerta automatico quando mudanca de regime se torna vantajosa"
+            ],
+            tools: "Claude Code + Calculadora fiscal + Dados financeiros do cliente"
+        }
+    },
+    {
+        id: 9,
+        title: "Motor de Calculo de Creditos com Correcao SELIC",
+        category: "calculo",
+        categoryLabel: "Calculo",
+        icon: "&#129518;",
+        impact: "critical",
+        impactLabel: "Critico",
+        desc: "Calcula automaticamente os valores de creditos tributarios a recuperar, aplicando correcao pela taxa SELIC acumulada mes a mes, para PIS, COFINS, IRPJ, CSLL, ICMS e IPI.",
+        timeSaved: "15h",
+        timeUnit: "por cliente",
+        accuracy: "99%",
+        detail: {
+            howItWorks: "Recebe os creditos identificados na fase de diagnostico, busca automaticamente as taxas SELIC historicas no site do Banco Central, aplica a correcao monetaria periodo a periodo (de cada competencia ate a data atual), e gera planilha detalhada com: valor original, SELIC acumulada, valor corrigido e total por tributo.",
+            benefits: [
+                "Eliminacao total de erro de calculo em correcao SELIC",
+                "Atualizacao automatica com taxas mais recentes",
+                "Rastreabilidade completa do calculo (auditavel)",
+                "Calculo de milhares de competencias em segundos"
+            ],
+            tools: "Claude Code + API Banco Central (SELIC) + Motor de calculo"
+        }
+    },
+    {
+        id: 10,
+        title: "Gerador de Laudos Tecnicos Automatizado",
+        category: "calculo",
+        categoryLabel: "Calculo",
+        icon: "&#128221;",
+        impact: "high",
+        impactLabel: "Alto Impacto",
+        desc: "Gera laudos tecnicos completos com fundamentacao legal, calculos detalhados e memorial descritivo, prontos para subsidiar PER/DCOMP ou acoes judiciais.",
+        timeSaved: "12h",
+        timeUnit: "por laudo",
+        accuracy: "95%",
+        detail: {
+            howItWorks: "Compila automaticamente todos os dados da analise (creditos identificados, calculos, fundamentacao legal) em um laudo tecnico profissional. Inclui: introducao com dados do cliente, metodologia utilizada, analise por tributo com base legal, calculos detalhados com memorial, conclusao e recomendacoes.",
+            benefits: [
+                "Laudos padronizados de alta qualidade",
+                "Fundamentacao legal sempre atualizada",
+                "Reducao drastica do tempo de elaboracao",
+                "Consistencia entre laudos de diferentes clientes",
+                "Formatacao profissional pronta para apresentacao"
+            ],
+            tools: "Claude Code + Template de laudo + Base legal + Gerador de PDF"
+        }
+    },
+    {
+        id: 11,
+        title: "Pre-preenchimento Inteligente de PER/DCOMP",
+        category: "execucao",
+        categoryLabel: "Execucao",
+        icon: "&#128203;",
+        impact: "critical",
+        impactLabel: "Critico",
+        desc: "Prepara automaticamente todos os dados necessarios para preenchimento do PER/DCOMP Web, organizando creditos por tipo, periodo e vinculando notas fiscais.",
+        timeSaved: "8h",
+        timeUnit: "por declaracao",
+        accuracy: "98%",
+        detail: {
+            howItWorks: "Organiza os creditos calculados no formato exigido pelo PER/DCOMP Web: tipo de credito, periodo de apuracao, valor original e atualizado, debitos a compensar. Gera uma planilha de preenchimento que espelha exatamente os campos do sistema da Receita, permitindo copiar e colar ou preencher campo a campo com conferencia.",
+            benefits: [
+                "Eliminacao de erros de preenchimento",
+                "Organizacao perfeita dos dados por competencia",
+                "Conferencia cruzada automatica antes do envio",
+                "Documentacao de suporte ja vinculada"
+            ],
+            tools: "Claude Code + Formato PER/DCOMP + Validador de campos"
+        }
+    },
+    {
+        id: 12,
+        title: "Acompanhamento Automatico de Processos no e-CAC",
+        category: "execucao",
+        categoryLabel: "Execucao",
+        icon: "&#128229;",
+        impact: "high",
+        impactLabel: "Alto Impacto",
+        desc: "Monitora diariamente o status de PER/DCOMPs e processos administrativos no e-CAC, enviando alertas automaticos quando ha movimentacao.",
+        timeSaved: "5h",
+        timeUnit: "por semana",
+        accuracy: "100%",
+        detail: {
+            howItWorks: "Acessa periodicamente o e-CAC dos clientes (via procuracao eletronica), verifica o status de cada PER/DCOMP e processo administrativo, compara com o status anterior, e envia alerta (e-mail + WhatsApp) quando detecta mudanca: homologacao, indeferimento, exigencia de documentos, etc.",
+            benefits: [
+                "Resposta imediata a qualquer movimentacao",
+                "Nunca mais perder um prazo de resposta a intimacao",
+                "Visao consolidada de todos os processos de todos os clientes",
+                "Historico completo de movimentacoes"
+            ],
+            tools: "Claude Code + Acesso e-CAC + WhatsApp/E-mail + Dashboard"
+        }
+    },
+    {
+        id: 13,
+        title: "Monitor de Legislacao Tributaria em Tempo Real",
+        category: "compliance",
+        categoryLabel: "Compliance",
+        icon: "&#128240;",
+        impact: "high",
+        impactLabel: "Alto Impacto",
+        desc: "Rastreia diariamente o DOU, portarias da RFB, e decisoes do STF/STJ sobre temas tributarios, classificando por relevancia para cada cliente ativo.",
+        timeSaved: "10h",
+        timeUnit: "por semana",
+        accuracy: "93%",
+        detail: {
+            howItWorks: "Faz scraping diario do Diario Oficial da Uniao, portarias da Receita Federal, decisoes do CARF, STF e STJ. Filtra por palavras-chave tributarias, classifica por relevancia usando IA, e cruza com o perfil de cada cliente ativo (regime, setor, tributos). Envia resumo executivo diario para a equipe e alertas especificos quando algo afeta um cliente.",
+            benefits: [
+                "Nunca mais ser pego de surpresa por mudanca legislativa",
+                "Alertas proativos aos clientes afetados",
+                "Posicionamento como consultoria sempre atualizada",
+                "Base de conhecimento legislativo crescente"
+            ],
+            tools: "Claude Code + Scraping DOU/RFB + NLP + Sistema de alertas"
+        }
+    },
+    {
+        id: 14,
+        title: "Cruzamento Automatico de Obrigacoes Acessorias",
+        category: "compliance",
+        categoryLabel: "Compliance",
+        icon: "&#128272;",
+        impact: "critical",
+        impactLabel: "Critico",
+        desc: "Cruza automaticamente EFD ICMS/IPI, EFD Contribuicoes, ECF, ECD, DCTFWeb e NF-e, identificando inconsistencias que poderiam gerar autuacoes.",
+        timeSaved: "12h",
+        timeUnit: "por cliente/ano",
+        accuracy: "97%",
+        detail: {
+            howItWorks: "Importa todas as obrigacoes acessorias do cliente, faz cruzamento linha a linha: notas fiscais vs. EFD, EFD vs. ECF, ECF vs. pagamentos (DARF). Identifica divergencias de valores, codigos, periodos e gera relatorio de inconsistencias com classificacao de risco (alto/medio/baixo).",
+            benefits: [
+                "Prevencao de autuacoes por inconsistencia",
+                "Identificacao de passivos ocultos antes da Receita",
+                "Relatorio de riscos com priorizacao",
+                "Conferencia que manualmente levaria semanas"
+            ],
+            tools: "Claude Code + Parser SPED + Motor de cruzamento + Relatorio de riscos"
+        }
+    },
+    {
+        id: 15,
+        title: "Simulador de Impacto da Reforma Tributaria (CBS/IBS)",
+        category: "compliance",
+        categoryLabel: "Compliance",
+        icon: "&#9878;",
+        impact: "high",
+        impactLabel: "Alto Impacto",
+        desc: "Simula o impacto da transicao para CBS e IBS no negocio de cada cliente, comparando carga atual vs. projetada e identificando estrategias de adaptacao.",
+        timeSaved: "8h",
+        timeUnit: "por simulacao",
+        accuracy: "88%",
+        detail: {
+            howItWorks: "Com base nos dados fiscais atuais do cliente, projeta a carga tributaria sob o novo regime CBS/IBS. Considera: aliquotas previstas, regras de transicao (2026-2033), cashback, regimes especificos por setor, e creditos amplos. Gera relatorio comparativo e recomendacoes de adaptacao.",
+            benefits: [
+                "Clientes preparados para a transicao",
+                "Diferencial competitivo da FCTax no mercado",
+                "Simulacoes atualizadas conforme regulamentacao avanca",
+                "Oportunidade de novos servicos de consultoria"
+            ],
+            tools: "Claude Code + Regras CBS/IBS + Dados fiscais + Simulador"
+        }
+    },
+    {
+        id: 16,
+        title: "Dashboard do Cliente em Tempo Real",
+        category: "cliente",
+        categoryLabel: "Cliente",
+        icon: "&#128202;",
+        impact: "high",
+        impactLabel: "Alto Impacto",
+        desc: "Portal web onde cada cliente acompanha em tempo real: creditos identificados, processos em andamento, documentos pendentes e proximos passos.",
+        timeSaved: "6h",
+        timeUnit: "por semana",
+        accuracy: "100%",
+        detail: {
+            howItWorks: "Portal web responsivo (login por cliente) que mostra: status de cada processo (PER/DCOMP, judicial), valores recuperados vs. em processamento, documentos pendentes com upload direto, timeline de atividades, e proximos passos. Atualizado automaticamente conforme o trabalho avanca.",
+            benefits: [
+                "Reducao drastica de chamadas/e-mails de status",
+                "Cliente se sente informado e valorizado",
+                "Transparencia total do trabalho da FCTax",
+                "Profissionalismo e diferenciacao no mercado"
+            ],
+            tools: "Claude Code + Next.js/React + Supabase + API do workflow"
+        }
+    },
+    {
+        id: 17,
+        title: "Relatorios Executivos Automaticos",
+        category: "cliente",
+        categoryLabel: "Cliente",
+        icon: "&#128200;",
+        impact: "medium",
+        impactLabel: "Medio Impacto",
+        desc: "Gera automaticamente relatorios mensais/trimestrais para cada cliente com: resumo de atividades, valores recuperados, processos atualizados e recomendacoes.",
+        timeSaved: "8h",
+        timeUnit: "por mes",
+        accuracy: "96%",
+        detail: {
+            howItWorks: "Compila dados de todas as atividades do periodo (creditos calculados, processos movimentados, documentos recebidos, mudancas legislativas relevantes), e gera um relatorio executivo formatado no padrao visual da FCTax. Inclui graficos, resumo executivo, detalhamento por tributo e recomendacoes de proximos passos.",
+            benefits: [
+                "Relatorios profissionais sem esforco manual",
+                "Consistencia entre relatorios de diferentes clientes",
+                "Cliente percebe valor continuo do servico",
+                "Base para renovacao de contrato"
+            ],
+            tools: "Claude Code + Dados do workflow + Template PDF + Graficos automaticos"
+        }
+    },
+    {
+        id: 18,
+        title: "Assistente de Atendimento ao Cliente (WhatsApp)",
+        category: "cliente",
+        categoryLabel: "Cliente",
+        icon: "&#128172;",
+        impact: "medium",
+        impactLabel: "Medio Impacto",
+        desc: "Chatbot inteligente no WhatsApp que responde duvidas frequentes dos clientes, informa status de processos e encaminha questoes complexas para a equipe.",
+        timeSaved: "5h",
+        timeUnit: "por semana",
+        accuracy: "90%",
+        detail: {
+            howItWorks: "Bot no WhatsApp Business que: responde perguntas frequentes sobre tributacao, informa status de processos (integrado ao sistema), recebe documentos e encaminha ao workflow de onboarding, agenda reunioes, e escala para humano quando necessario.",
+            benefits: [
+                "Atendimento 24/7 para duvidas simples",
+                "Reducao de interrupcoes na equipe tecnica",
+                "Resposta instantanea ao cliente",
+                "Recepcao organizada de documentos"
+            ],
+            tools: "Claude Code + WhatsApp Business API + Base de conhecimento + CRM"
+        }
+    },
+    {
+        id: 19,
+        title: "Gerador de Materiais para Metodologia Next",
+        category: "captacao",
+        categoryLabel: "Educacao",
+        icon: "&#127891;",
+        impact: "medium",
+        impactLabel: "Medio Impacto",
+        desc: "Automatiza a criacao de materiais didaticos para os cursos da Metodologia Next (PIS/COFINS, IRPJ/CSLL): slides, exercicios praticos e estudos de caso.",
+        timeSaved: "10h",
+        timeUnit: "por modulo",
+        accuracy: "92%",
+        detail: {
+            howItWorks: "A partir do roteiro do modulo, gera automaticamente: slides formatados, exercicios praticos com gabarito, estudos de caso baseados em cenarios reais (anonimizados), e quizzes de verificacao de aprendizado. Tudo alinhado a identidade visual da Metodologia Next.",
+            benefits: [
+                "Producao de conteudo didatico muito mais rapida",
+                "Exercicios praticos sempre atualizados com legislacao vigente",
+                "Escalabilidade para novos cursos",
+                "Consistencia pedagogica"
+            ],
+            tools: "Claude Code + Template de apresentacao + Gerador de exercicios"
+        }
+    },
+    {
+        id: 20,
+        title: "Automacao de E-mails e Follow-ups Comerciais",
+        category: "captacao",
+        categoryLabel: "Captacao",
+        icon: "&#128231;",
+        impact: "medium",
+        impactLabel: "Medio Impacto",
+        desc: "Sequencias de e-mail personalizadas para cada estagio do funil comercial: pos-reuniao, envio de proposta, follow-up de documentos, e nurturing de leads frios.",
+        timeSaved: "4h",
+        timeUnit: "por semana",
+        accuracy: "94%",
+        detail: {
+            howItWorks: "Integrado ao CRM, dispara sequencias de e-mail automaticas e personalizadas: apos reuniao comercial envia resumo + proximos passos, apos envio de proposta faz follow-up em 3/7/14 dias, para leads frios envia conteudo educativo periodico. Cada e-mail e personalizado com dados do prospect.",
+            benefits: [
+                "Nenhum lead esquecido no funil",
+                "Follow-up consistente sem esforco manual",
+                "Personalizacao em escala",
+                "Aumento da taxa de conversao"
+            ],
+            tools: "Claude Code + CRM + Ferramenta de e-mail marketing"
+        }
+    }
+];
+
+const comparisons = [
+    { process: "Proposta Comercial", before: "4-6 horas", after: "5 minutos", gain: "98%" },
+    { process: "Onboarding Completo", before: "2-3 semanas", after: "3-5 dias", gain: "70%" },
+    { process: "Diagnostico Tributario (5 anos)", before: "2-4 semanas", after: "48 horas", gain: "85%" },
+    { process: "Calculo de Creditos + SELIC", before: "15-20 horas", after: "30 minutos", gain: "97%" },
+    { process: "Laudo Tecnico Completo", before: "12-16 horas", after: "1-2 horas", gain: "90%" },
+    { process: "Pre-preenchimento PER/DCOMP", before: "8-10 horas", after: "20 minutos", gain: "96%" },
+    { process: "Monitoramento Legislativo", before: "10h/semana", after: "Automatico 24/7", gain: "100%" },
+    { process: "Relatorio Mensal ao Cliente", before: "4-6 horas", after: "10 minutos", gain: "97%" },
+    { process: "Cruzamento de Obrigacoes", before: "2-3 dias", after: "2 horas", gain: "85%" },
+];
+
+let currentFilter = 'all';
+
+function renderCards(filter) {
+    const grid = document.getElementById('autoGrid');
+    const filtered = filter === 'all' ? automations : automations.filter(a => a.category === filter);
+
+    grid.innerHTML = filtered.map(a => `
+        <div class="auto-card" onclick="openDetail(${a.id})">
+            <div class="impact-badge impact-${a.impact}">${a.impactLabel}</div>
+            <div class="auto-card-header">
+                <div class="auto-card-icon icon-${a.category}">${a.icon}</div>
+                <div>
+                    <div class="auto-card-title">${a.title}</div>
+                    <span class="auto-card-category cat-${a.category}">${a.categoryLabel}</span>
+                </div>
+            </div>
+            <div class="auto-card-desc">${a.desc}</div>
+            <div class="auto-card-metrics">
+                <div class="metric">
+                    <div class="metric-value" style="color: var(--accent-green);">${a.timeSaved}</div>
+                    <div class="metric-label">Economia ${a.timeUnit}</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" style="color: var(--accent-blue);">${a.accuracy}</div>
+                    <div class="metric-label">Precisao estimada</div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterByStep(step) {
+    currentFilter = step;
+    document.querySelectorAll('.flow-step').forEach(s => {
+        s.classList.toggle('active-step', s.dataset.step === step);
+    });
+    renderCards(step);
+}
+
+function openDetail(id) {
+    const a = automations.find(x => x.id === id);
+    if (!a) return;
+
+    const content = document.getElementById('detailContent');
+    content.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 8px;">
+            <div class="auto-card-icon icon-${a.category}" style="width:52px;height:52px;font-size:24px;">${a.icon}</div>
+            <div>
+                <h2>${a.title}</h2>
+                <span class="detail-cat cat-${a.category}">${a.categoryLabel}</span>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h3>Como Funciona</h3>
+            <p>${a.detail.howItWorks}</p>
+        </div>
+
+        <div class="detail-section">
+            <h3>Beneficios</h3>
+            <ul>
+                ${a.detail.benefits.map(b => `<li>${b}</li>`).join('')}
+            </ul>
+        </div>
+
+        <div class="detail-section">
+            <h3>Metricas de Impacto</h3>
+            <div class="detail-metrics-grid">
+                <div class="detail-metric-box">
+                    <div class="dm-value" style="color: var(--accent-green);">${a.timeSaved}</div>
+                    <div class="dm-label">Economia ${a.timeUnit}</div>
+                </div>
+                <div class="detail-metric-box">
+                    <div class="dm-value" style="color: var(--accent-blue);">${a.accuracy}</div>
+                    <div class="dm-label">Precisao estimada</div>
+                </div>
+                <div class="detail-metric-box">
+                    <div class="dm-value" style="color: var(--accent-violet);">${a.impactLabel}</div>
+                    <div class="dm-label">Nivel de impacto</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h3>Stack Tecnologico</h3>
+            <p>${a.detail.tools}</p>
+        </div>
+    `;
+
+    document.getElementById('detailOverlay').classList.add('open');
+}
+
+function closeDetail(e) {
+    if (e.target === document.getElementById('detailOverlay')) {
+        document.getElementById('detailOverlay').classList.remove('open');
+    }
+}
+
+function closeDetailDirect() {
+    document.getElementById('detailOverlay').classList.remove('open');
+}
+
+function switchTab(tab) {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+
+    if (tab === 'roi') animateROI();
+}
+
+function animateROI() {
+    setTimeout(() => {
+        document.querySelectorAll('.roi-bar-fill').forEach(bar => {
+            bar.style.width = bar.dataset.width + '%';
+        });
+    }, 200);
+
+    let hours = 0;
+    const target = 1560;
+    const interval = setInterval(() => {
+        hours += Math.ceil(target / 40);
+        if (hours >= target) {
+            hours = target;
+            clearInterval(interval);
+        }
+        document.getElementById('roi-hours-year').textContent = hours.toLocaleString();
+    }, 50);
+}
+
+function renderComparison() {
+    const tbody = document.getElementById('comparisonTable');
+    tbody.innerHTML = comparisons.map(c => `
+        <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 12px 8px; font-weight: 500;">${c.process}</td>
+            <td style="text-align: center; padding: 12px 8px; color: var(--text-muted);">${c.before}</td>
+            <td style="text-align: center; padding: 12px 8px; color: var(--accent-green); font-weight: 600;">${c.after}</td>
+            <td style="text-align: center; padding: 12px 8px;">
+                <span style="background: rgba(16,185,129,0.12); color: var(--accent-green); padding: 3px 10px; border-radius: 100px; font-size: 12px; font-weight: 600;">-${c.gain}</span>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// ANIMATE KPIs
+function animateValue(el, start, end, suffix, duration) {
+    const range = end - start;
+    const startTime = performance.now();
+
+    function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(start + range * eased);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+}
+
+// INIT
+document.addEventListener('DOMContentLoaded', () => {
+    renderCards('all');
+    renderComparison();
+
+    setTimeout(() => {
+        animateValue(document.getElementById('kpi-automations'), 0, 20, '', 1500);
+        animateValue(document.getElementById('kpi-hours'), 0, 30, 'h', 1500);
+        animateValue(document.getElementById('kpi-reduction'), 0, 78, '%', 1500);
+        animateValue(document.getElementById('kpi-roi'), 0, 12, 'x', 1500);
+    }, 300);
+});
+
+// ESC to close
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        document.getElementById('detailOverlay').classList.remove('open');
+    }
+});
+</script>
+
+</body>
+</html>
